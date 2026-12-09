@@ -26,6 +26,8 @@ export function DispatchPanel({ venue, sharedVenue }: { venue: Venue; sharedVenu
   const bays = venueBays(reference);
   const dispatch = received ?? generated;
   const selected = typeof dispatch === 'object' && dispatch ? bays.find(bay => bay.id === dispatch.bay) : undefined;
+  const todayInJapan = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+  const closed = Boolean(reference.closedThrough && todayInJapan <= reference.closedThrough);
   const matches = selected && dispatch && dispatch !== 'invalid' && fitsBay(selected, dispatch.height, dispatch.vehicle);
 
   useEffect(() => {
@@ -62,10 +64,11 @@ export function DispatchPanel({ venue, sharedVenue }: { venue: Venue; sharedVenu
   }
 
   return <section className="dispatch" aria-label="配車指示">
+    {closed && <p className="dispatch-banner dispatch-fail" role="status"><TriangleAlert size={19}/> 対象アリーナは改修休館中です。公式の再開案内を確認してください。</p>}
     {(dispatch === 'invalid' || (dispatch && !selected)) && <p className="dispatch-banner dispatch-fail" role="alert"><TriangleAlert size={19}/> 配車指示URLが無効です。発行元に確認してください。</p>}
-    {dispatch && dispatch !== 'invalid' && selected && <div className={'dispatch-banner ' + (matches ? 'dispatch-pass' : 'dispatch-fail')} role="status">
-      {matches ? <CheckCircle2 size={20}/> : <TriangleAlert size={20}/>}
-      <div><strong>{matches ? '配車条件に一致・入庫要確認' : '進入不可（入力車両が配車上限を超過）'}</strong>
+    {dispatch && dispatch !== 'invalid' && selected && <div className={'dispatch-banner ' + (matches && !closed ? 'dispatch-pass' : 'dispatch-fail')} role="status">
+      {matches && !closed ? <CheckCircle2 size={20}/> : <TriangleAlert size={20}/>}
+      <div><strong>{closed ? '配車不可（対象アリーナは改修休館中）' : matches ? '配車条件に一致・入庫要確認' : '進入不可（入力車両が配車上限を超過）'}</strong>
         <p>{selected.label} ／ 入力 {dispatch.vehicle}・{dispatch.height} m ／ 上限 {selected.vehicle}・{selected.height} m</p>
         {dispatch.note && <p className="dispatch-note">{dispatch.note}</p>}
         {reference.vehicleNote && <p>{reference.vehicleNote}</p>}

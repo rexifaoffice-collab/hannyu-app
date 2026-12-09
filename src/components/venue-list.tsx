@@ -25,7 +25,7 @@ export function VenueList() {
   const numericHeight = Number(height);
   const invalidHeight = height !== '' && (!Number.isFinite(numericHeight) || numericHeight <= 0);
   const groupedAreas = new Set<string>(areaGroups.flatMap(([, members]) => [...members]));
-  const localAreas = [...new Set(venues.flatMap(venueAreas))].filter(option => !groupedAreas.has(option)).sort((first, second) => first.localeCompare(second, 'ja'));
+  const localAreas = [...new Set(venues.filter(venue => !venueAreas(venue).some(option => groupedAreas.has(option))).map(venue => venueAreas(venue)[0]))].sort((first, second) => first.localeCompare(second, 'ja'));
   const areas = [...areaGroups.map(([label]) => label), ...localAreas];
   const results = filterVenues(venues, query, height && !invalidHeight ? numericHeight : null, vehicle, area);
   function reset() { setQuery(''); setHeight(''); setVehicle(''); setArea(''); }
@@ -49,7 +49,7 @@ export function VenueList() {
       {invalidHeight && <p id="height-error" className="form-error" role="alert">車高は0より大きい数値を入力してください。</p>}
     </div>
     {error && <p className="notice" role="alert">保存済みの会場を読み込めませんでした。サンプル会場を表示しています。</p>}
-    <div className="results-heading"><h3>会場一覧 <span role="status">{results.length} 件</span></h3></div>
+    <div className="results-heading"><h3>会場一覧 <span role="status">該当会場：{results.length}件</span></h3></div>
     <p className="sample-notice"><CircleAlert size={16}/> 車両条件は配車の目安です。棟・バース、実車寸法、当日の指定ルートは主催者に確認してください。</p>
     {results.length ? <div className="card-grid">{results.map(item => <article key={item.id} className="venue-card">
       <a className="card-link" href={'/venues/' + item.id}>

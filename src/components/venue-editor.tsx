@@ -76,6 +76,7 @@ function EditorForm({ venue, back }: { venue?: Venue; back: string }) {
     const item: Venue = {
       id: venue?.id ?? crypto.randomUUID(), sample: venue?.sample ?? false,
       areas: venue?.areas, aliases: venue?.aliases, bays: venue?.bays, vehicleNote: venue?.vehicleNote,
+      closedThrough: venue?.closedThrough,
       elevatorSource: venue?.sample ? 'sample' : undefined, elevatorWidthIsOpening: venue?.elevatorWidthIsOpening,
       name: string('name'), area: string('area'), address: string('address'), hall: string('hall'),
       height: number('height'), width: number('width'), length: number('length'), vehicle: string('vehicle') as VehicleType, hours: string('hours'),

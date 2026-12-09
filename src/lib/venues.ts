@@ -14,6 +14,7 @@ export type Venue = {
   elevator: { width: number; depth: number; height: number; load: number; count: number };
   documents: Document[]; sample: boolean;
   areas?: string[]; aliases?: string[]; bays?: Bay[]; vehicleNote?: string;
+  closedThrough?: string;
   elevatorSource?: 'official' | 'mixed' | 'sample'; elevatorWidthIsOpening?: boolean;
 };
 export interface VenueRepository {
@@ -29,17 +30,16 @@ function normalize(value: string) {
 }
 
 export const areaGroups = [
-  ['銀座', ['銀座']],
-  ['表参道・原宿', ['表参道', '原宿']],
-  ['六本木', ['六本木']],
-  ['赤坂', ['赤坂']],
+  ['銀座・丸の内・日本橋', ['銀座', '丸の内', '日本橋', '日比谷']],
+  ['表参道・原宿・青山', ['表参道', '原宿', '青山', '外苑前']],
+  ['六本木・赤坂', ['六本木', '赤坂', '紀尾井町']],
   ['新宿', ['新宿']],
-  ['渋谷', ['渋谷']],
-  ['池袋', ['池袋']],
-  ['日本橋', ['日本橋']],
-  ['埼玉', ['埼玉']],
-  ['お台場・幕張・横浜', ['お台場', '有明', '幕張', '横浜', 'みなとみらい']],
-  ['関西（京都）', ['京都']],
+  ['渋谷・世田谷', ['渋谷', '世田谷']],
+  ['池袋・文京・墨田', ['池袋', '文京', '墨田']],
+  ['お台場・有明・湾岸', ['お台場', '有明', '平和島']],
+  ['横浜・神奈川', ['横浜', 'みなとみらい']],
+  ['埼玉・千葉', ['埼玉', '千葉', '幕張', '船橋']],
+  ['関西・東海・九州', ['京都', '大阪', '愛知', '福岡']],
 ] as const;
 
 export function venueAreas(venue: Venue) {

@@ -1,4 +1,4 @@
-const CACHE = 'carry-in-shell-v5';
+const CACHE = 'carry-in-shell-v6';
 const ASSET = /^\/(?:_next\/static\/|images\/|icons\/|documents\/)/;
 
 async function preloadPage(cache, path) {
@@ -18,7 +18,10 @@ self.addEventListener('install', event => {
     const html = await preloadPage(cache, '/');
     const venues = [...html.matchAll(/href="(\/venues\/[a-z-]+)"/g)]
       .map(match => match[1]).filter(path => path !== '/venues/new');
-    await Promise.allSettled([...new Set(venues)].map(path => preloadPage(cache, path)));
+    const paths = [...new Set(venues)];
+    for (let offset = 0; offset < paths.length; offset += 6) {
+      await Promise.allSettled(paths.slice(offset, offset + 6).map(path => preloadPage(cache, path)));
+    }
     await cache.addAll([
       '/offline.html', '/icons/icon-192.png', '/icons/icon-512.png',
       '/documents/loading-route.pdf', '/documents/vehicle-application.pdf',

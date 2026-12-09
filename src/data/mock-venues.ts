@@ -1,3 +1,6 @@
+import { additionalArenaEntries } from './arenas-additional';
+import { kantoArenaEntries } from './arenas-kanto';
+import { majorHallEntries } from './major-halls';
 import { additionalTips, additionalVenues } from './additional-venues';
 import { ikebukuroShinjukuTips, ikebukuroShinjukuVenues } from './ikebukuro-shinjuku-venues';
 import { updatedTips, updatedVenues } from './updated-venues';
@@ -7,6 +10,8 @@ const documents = [
   { label: '搬入経路図（サンプル）', url: '/documents/loading-route.pdf' },
   { label: '車両申請書（サンプル）', url: '/documents/vehicle-application.pdf' },
 ];
+
+const majorEntries = [...majorHallEntries, ...kantoArenaEntries, ...additionalArenaEntries];
 
 export const mockVenues: Venue[] = [
   {
@@ -71,12 +76,14 @@ export const mockVenues: Venue[] = [
   ...additionalVenues,
   ...updatedVenues,
   ...ikebukuroShinjukuVenues,
+  ...majorEntries.map(([venue]) => venue),
 ];
 
 export const mockTips: Record<string, Tip[]> = {
   ...additionalTips,
   ...updatedTips,
   ...ikebukuroShinjukuTips,
+  ...Object.fromEntries(majorEntries.map(([venue, tip]) => [venue.id, [tip]])),
   'tokyo-big-sight': [{ id: 's1', author: '展示施工スタッフ（サンプル）', text: '朝一番はゲート前が混みやすいです。車両証をすぐ出せるようにしておくと受付がスムーズでした。', date: '2026-11-18' }],
   'makuhari-messe': [{ id: 's2', author: '搬入ドライバー（サンプル）', text: 'ホールを間違えると外周を回り直します。搬入前にホール番号を同乗者と確認しました。', date: '2026-11-20' }],
   'pacifico-yokohama': [{ id: 's3', author: '運営スタッフ（サンプル）', text: '台車は持参しました。雨天は外周からバースに入るまでの床が滑りやすいので注意。', date: '2026-11-24' }],
