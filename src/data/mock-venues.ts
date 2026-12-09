@@ -1,4 +1,5 @@
 import { additionalTips, additionalVenues } from './additional-venues';
+import { ikebukuroShinjukuTips, ikebukuroShinjukuVenues } from './ikebukuro-shinjuku-venues';
 import { updatedTips, updatedVenues } from './updated-venues';
 import type { Tip, Venue } from '@/lib/venues';
 
@@ -26,21 +27,29 @@ export const mockVenues: Venue[] = [
     elevator: { width: 2.4, depth: 3.0, height: 2.5, load: 3000, count: 2 }, documents, sample: true,
   },
   {
-    id: 'makuhari-messe', name: '幕張メッセ', area: '千葉・幕張', address: '千葉県千葉市美浜区中瀬2-1', hall: '国際展示場',
-    height: 3.8, width: 2.5, length: 9.6, vehicle: '4t', hours: '08:00〜19:00（催事別）',
-    latitude: 35.6485, longitude: 140.0323, approach: 'メッセ大通りから外周道路に入り、指定されたホールの車両ゲートへ。歩行者デッキ下の合流部に注意。',
+    id: 'makuhari-messe', name: '幕張メッセ', area: '千葉・幕張', address: '千葉県千葉市美浜区中瀬2-1', hall: '国際展示場1〜8・9〜11ホール／幕張イベントホール',
+    height: 4.2, width: 2.5, length: 16.5, vehicle: '10t', hours: '催事別の指定枠。配車例 08:00〜19:00',
+    bays: [{ id: 'main', label: '国際展示場1〜8ホール', height: 4.2, vehicle: '10t' }, { id: 'halls-9-11', label: '国際展示場9〜11ホール', height: 4.2, vehicle: '10t' }, { id: 'event-hall', label: '幕張イベントホール', height: 4.2, vehicle: '10t' }],
+    vehicleNote: '大型ウイング車・トレーラーは指定ゲート・ヤードで主催者の個別承認が必要です。この配車判定では連結車の全長・旋回やホール内への乗入れを判定しません。',
+    latitude: 35.6485, longitude: 140.0323, approach: 'メッセ大通り周辺から催事の車両進入図を確認。国際展示場1〜8ホールは該当棟の専用外周ゲートから指定ヤードへ。9〜11ホールは別棟の車両ゲート・ヤードを使用。幕張イベントホールはイベントホール側の指定搬入口と待機列へ。いずれも出発前にホール番号・ゲート・ヤードを照合し、車両証を掲示してから進入。歩行者デッキ下の合流部は徐行。',
     cover: '/images/makuhari.jpg',
     photos: [
       { src: '/images/makuhari-avenue.jpg', turn: '注意', caption: 'メッセ大通りの景観。歩行者デッキ付近では一般利用者に注意。' },
       { src: '/images/makuhari.jpg', turn: '直進', caption: '展示場外観の参考。外周案内板で対象ホールの番号を照合。' },
     ],
-    waiting: '指定時間までは会場敷地に進入不可。主催者に待機場所を確認。',
-    reception: '指定ゲートの受付で車両証と運転者名を提示し、誘導スタッフの指示を待つ。',
-    permit: '要。催事指定の車両証を事前発行。',
-    distance: 120, indoor: '車両バース → ホール裏のサービス通路 → 主催者指定の扉。',
+    waiting: '指定時間前はゲート前やメッセ大通りで待たず、主催者指定の待機・呼び込み場所を利用。別棟のヤードへ回り込まない。',
+    reception: '指定ゲートで催事名、ホール・小間番号、入構枠と車両証を照合。大型車はヤードの誘導員が指定する向きで待機・接車。',
+    permit: '必須。催事指定の車両証を事前発行し、ゲート到着前にフロントガラス越しに読める位置へ掲示。大型ウイング車・トレーラーは全長、旋回と開翼に必要な空間を別途申告。',
+    distance: 120, indoor: '指定ヤード → 対象ホール外周のサービス通路 → 指定扉・小間。トレーラーがヤード進入可能でも、ホール内乗入れは床荷重・搬入口の実寸と催事規定で別判定。',
     steps: '床の継ぎ目と傾斜あり。台車は減速。',
     protection: '共用通路の床面と搬入口扉まわり。',
-    elevator: { width: 2.0, depth: 2.8, height: 2.3, load: 2000, count: 1 }, documents, sample: true,
+    elevator: { width: 2.0, depth: 2.8, height: 2.3, load: 2000, count: 1 },
+    documents: [
+      { label: '公式：国際展示場1〜8ホール配置図', url: 'https://www.m-messe.co.jp/docs/layout/floor_ex1-8.pdf' },
+      { label: '公式：国際展示場9〜11ホール周辺・1F配置図', url: 'https://www.m-messe.co.jp/docs/exibition_9-11_1F.pdf' },
+      { label: '公式：幕張イベントホール主催者向け施設案内', url: 'https://www.m-messe.co.jp/organizers/guide/eventhall/guide_eventhall?hl=ja' },
+      ...documents,
+    ], sample: true,
   },
   {
     id: 'pacifico-yokohama', name: 'パシフィコ横浜', area: '神奈川・みなとみらい', areas: ['横浜'], address: '神奈川県横浜市西区みなとみらい1-1-1', hall: '展示ホール',
@@ -61,11 +70,13 @@ export const mockVenues: Venue[] = [
   },
   ...additionalVenues,
   ...updatedVenues,
+  ...ikebukuroShinjukuVenues,
 ];
 
 export const mockTips: Record<string, Tip[]> = {
   ...additionalTips,
   ...updatedTips,
+  ...ikebukuroShinjukuTips,
   'tokyo-big-sight': [{ id: 's1', author: '展示施工スタッフ（サンプル）', text: '朝一番はゲート前が混みやすいです。車両証をすぐ出せるようにしておくと受付がスムーズでした。', date: '2026-11-18' }],
   'makuhari-messe': [{ id: 's2', author: '搬入ドライバー（サンプル）', text: 'ホールを間違えると外周を回り直します。搬入前にホール番号を同乗者と確認しました。', date: '2026-11-20' }],
   'pacifico-yokohama': [{ id: 's3', author: '運営スタッフ（サンプル）', text: '台車は持参しました。雨天は外周からバースに入るまでの床が滑りやすいので注意。', date: '2026-11-24' }],
