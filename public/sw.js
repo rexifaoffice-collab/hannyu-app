@@ -1,4 +1,4 @@
-const CACHE = 'carry-in-shell-v2';
+const CACHE = 'carry-in-shell-v3';
 const ASSET = /^\/(?:_next\/static\/|images\/|icons\/|documents\/)/;
 
 async function preloadPage(cache, path) {

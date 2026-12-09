@@ -1,9 +1,10 @@
 'use client';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowDownToLine, ArrowLeft, ArrowLeftToLine, ArrowRightToLine, ArrowUp, ArrowUpRight, Building2, ChevronDown, CircleAlert, Clock3, FileText, MapPin, MessageCircle, Navigation, Pencil, Route, Ruler, ShieldCheck, TriangleAlert, Truck } from 'lucide-react';
+import { DispatchPanel } from '@/components/dispatch-panel';
 import { mockTips, mockVenues } from '@/data/mock-venues';
 import { subscribeToVenueChanges, venueRepository } from '@/lib/repository';
-import { type Tip, type Venue } from '@/lib/venues';
+import { venueBays, type Tip, type Venue } from '@/lib/venues';
 
 const sections = [
   ['specs', '基本スペック・制限', Ruler],
@@ -68,21 +69,23 @@ export function VenueDetail({ id }: { id: string }) {
   const coords = encodeURIComponent(venue.latitude + ',' + venue.longitude);
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_EMBED_KEY;
   const embed = key ? 'https://www.google.com/maps/embed/v1/place?key=' + encodeURIComponent(key) + '&q=' + coords + '&zoom=17' : 'https://maps.google.com/maps?q=' + coords + '&z=17&output=embed';
+  const referenceMap = 'https://www.google.com/maps/search/?api=1&query=' + coords;
   const nav = 'https://www.google.com/maps/dir/?api=1&destination=' + coords + '&travelmode=driving&dir_action=navigate';
   const elevator = venue.elevator;
+  const sourced = venue.sample && venue.documents.some(document => document.label.startsWith('公式：'));
   const content: Record<typeof sections[number][0], ReactNode> = {
-    specs: <Facts entries={[[ '高さ制限', venue.height + ' m' ], [ '車幅制限', venue.width + ' m' ], [ '全長制限', venue.length + ' m' ], [ '最大進入可能車種', venue.vehicle ], [ '搬入可能時間帯', venue.hours ]]}/>,
+    specs: <div className="detail-stack"><Facts entries={[[ '高さ制限', venue.height + ' m' ], [ '車幅制限', venue.width + ' m' ], [ '全長制限', venue.length + ' m' ], [ '最大進入可能車種', venue.vehicle ], [ '搬入可能時間帯', venue.hours ]]}/>{venue.bays && <Facts entries={venueBays(venue).map(bay => [bay.label, bay.height + ' m ／ ' + bay.vehicle])}/>} {venue.vehicleNote && <p className="sample-notice"><TriangleAlert size={17}/>{venue.vehicleNote}</p>}</div>,
     route: <div className="detail-stack"><p>{venue.approach}</p>
-      <div className="map-panel">{loadMap ? <iframe src={embed} title={venue.name + 'の搬入口マップ'} allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> : <button type="button" className="button secondary" onClick={() => setLoadMap(true)}><MapPin size={18}/> 搬入口の地図を表示</button>}</div>
+      <div className="map-panel">{loadMap ? <iframe src={embed} title={venue.name + (venue.sample ? 'の会場周辺マップ' : 'の搬入口マップ')} allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/> : <button type="button" className="button secondary" onClick={() => setLoadMap(true)}><MapPin size={18}/> {venue.sample ? '会場周辺の地図を表示' : '搬入口の地図を表示'}</button>}</div>
       {!venue.sample && <a className="button primary w-fit" href={nav} target="_blank" rel="noreferrer"><Navigation size={18}/> Googleマップでナビ開始 <ArrowUpRight size={16}/></a>}
-      {venue.sample && <a className="button secondary w-fit" href={nav} target="_blank" rel="noreferrer"><Navigation size={18}/> Googleマップでナビ開始（サンプル座標） <ArrowUpRight size={16}/></a>}
+      {venue.sample && <a className="button secondary w-fit" href={referenceMap} target="_blank" rel="noreferrer"><Navigation size={18}/> Googleマップで会場周辺を確認（参考ピン） <ArrowUpRight size={16}/></a>}
       {venue.photos.length > 0 && <><h3>目印写真</h3><div className="gallery">{venue.photos.map((photo, index) => {
         const Icon = turnIcon[photo.turn];
         return <figure key={index}><img src={photo.src} alt={photo.caption} loading="lazy"/><figcaption><span><Icon size={17}/>{photo.turn}</span>{photo.caption}</figcaption></figure>;
       })}</div></>}
     </div>,
     reception: <Facts entries={[[ '早着時の待機・周辺情報', venue.waiting ], [ '受付場所・手順', venue.reception ], [ '車両証', venue.permit ]]}/>,
-    equipment: <Facts entries={[[ '荷捌き場からの距離・動線', <>{venue.distance} m<br/>{venue.indoor}</> ], [ '段差・傾斜', venue.steps ], [ '養生箇所', venue.protection ], [ '搬入用エレベーター', elevator.count ? <>{elevator.width} × {elevator.depth} × {elevator.height} m（間口 × 奥行 × 高さ）<br/>積載量 {elevator.load.toLocaleString('ja-JP')} kg ／ {elevator.count} 台</> : 'なし' ]]}/>,
+    equipment: <Facts entries={[[ '荷捌き場からの距離・動線', <>{venue.distance} m{sourced ? '（デモ目安）' : ''}<br/>{venue.indoor}</> ], [ '段差・傾斜', venue.steps ], [ '養生箇所', venue.protection ], [ venue.elevatorSource === 'official' ? '搬入用EV（公式資料）' : venue.elevatorSource === 'mixed' ? '搬入用EV（積載量はデモ値）' : venue.sample ? '搬入用EV（デモ値）' : '搬入用エレベーター', elevator.count ? <>{elevator.width} × {elevator.depth} × {elevator.height} m（{venue.elevatorWidthIsOpening === false ? '公表幅' : '間口'} × 奥行 × 高さ）<br/>積載量 {elevator.load.toLocaleString('ja-JP')} kg ／ {elevator.count} 台</> : 'なし' ]]}/>,
     tips: <div className="detail-stack">
       <div className="tips" aria-live="polite">{tips.length ? tips.map(tip => <article key={tip.id}><p><strong>{tip.author}</strong> <time dateTime={tip.date}>{tip.date}</time></p><p>{tip.text}</p></article>) : <p>口コミはまだありません。</p>}</div>
       <form className="form-grid tip-form" onSubmit={postTip}><h3 className="full">現場のTipsを投稿する</h3><label className="field full">表示名<input name="author" required maxLength={40} placeholder="例：搬入スタッフ"/></label><label className="field full">コメント<textarea name="tip" required maxLength={600} rows={3} placeholder="例：朝はゲートが混みやすい、台車は持参"/></label><p className="muted full">投稿はこのブラウザに保存されます。</p>{tipError && <p className="form-error full" role="alert">{tipError}</p>}<button className="button primary w-fit" type="submit" disabled={posting}><MessageCircle size={17}/> 投稿する</button></form>
@@ -101,8 +104,9 @@ export function VenueDetail({ id }: { id: string }) {
       <div><span><Truck size={17}/> 最大車種</span><strong>{venue.vehicle}</strong></div>
       <div><span><Clock3 size={17}/> 搬入時間</span><strong>{venue.hours}</strong></div>
     </div>
-    <div className="detail-actions">{venue.sample && <p className="sample-notice"><CircleAlert size={17}/> 制限・ルート・搬入口ピンはデモ用です。搬入前に主催者の案内を確認してください。</p>}<a className="button secondary" href={'/venues/' + id + '/edit'}><Pencil size={16}/> 会場情報を編集</a></div>
+    <div className="detail-actions">{venue.sample && <p className="sample-notice"><CircleAlert size={17}/> {sourced ? '配車上限と、公式の記載を明示していない搬入条件はデモ設定です。地図ピンは会場周辺を示します。搬入前に主催者の当日案内を確認してください。' : '制限・ルート・座標はデモ用です。搬入前に主催者の案内を確認してください。'}</p>}<a className="button secondary" href={'/venues/' + id + '/edit'}><Pencil size={16}/> 会場情報を編集</a></div>
     {error && <p className="notice" role="alert">{error}</p>}
+    <DispatchPanel venue={venue} sharedVenue={initialVenue}/>
     <div className="accordion">{sections.map(([section, label, Icon], index) => <details key={section} open={index === 0 ? true : undefined}>
       <summary><span><Icon size={20}/>{label}</span><ChevronDown size={20} className="chevron"/></summary>
       <div className="accordion-content">{content[section]}</div>

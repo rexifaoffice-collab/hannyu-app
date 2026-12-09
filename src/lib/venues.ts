@@ -1,6 +1,7 @@
 export const vehicleTypes = ['軽バン', 'ハイエース', '2tショート', '2tロング', '4t', '10t'] as const;
 export type VehicleType = typeof vehicleTypes[number];
 export const turns = ['直進', '左折', '右折', '注意'] as const;
+export type Bay = { id: string; label: string; height: number; vehicle: VehicleType };
 export type Photo = { src: string; caption: string; turn: typeof turns[number] };
 export type Document = { label: string; url: string };
 export type Tip = { id: string; author: string; text: string; date: string };
@@ -12,6 +13,8 @@ export type Venue = {
   distance: number; indoor: string; steps: string; protection: string;
   elevator: { width: number; depth: number; height: number; load: number; count: number };
   documents: Document[]; sample: boolean;
+  areas?: string[]; bays?: Bay[]; vehicleNote?: string;
+  elevatorSource?: 'official' | 'mixed' | 'sample'; elevatorWidthIsOpening?: boolean;
 };
 export interface VenueRepository {
   list(): Promise<Venue[]>;
@@ -25,13 +28,31 @@ function normalize(value: string) {
   return value.normalize('NFKC').toLowerCase();
 }
 
-export function filterVenues(venues: Venue[], query: string, height: number | null, vehicle: VehicleType | '') {
+export function venueAreas(venue: Venue) {
+  return [venue.area.split('・').at(-1) ?? venue.area, ...(venue.areas ?? [])];
+}
+
+export function venueBays(venue: Venue): Bay[] {
+  if (!venue.bays?.length) return [{ id: 'main', label: venue.hall, height: venue.height, vehicle: venue.vehicle }];
+  return venue.bays.map(bay => ({
+    ...bay,
+    height: Math.min(bay.height, venue.height),
+    vehicle: vehicleTypes[Math.min(vehicleTypes.indexOf(bay.vehicle), vehicleTypes.indexOf(venue.vehicle))],
+  }));
+}
+
+export function fitsBay(bay: Bay, height: number | null, vehicle: VehicleType | '') {
+  return (height === null || height <= bay.height)
+    && (!vehicle || vehicleTypes.indexOf(vehicle) <= vehicleTypes.indexOf(bay.vehicle));
+}
+
+export function filterVenues(venues: Venue[], query: string, height: number | null, vehicle: VehicleType | '', area = '') {
   const terms = normalize(query).trim().split(/\s+/u).filter(Boolean);
   return venues.filter(venue => {
-    const location = normalize([venue.name, venue.area, venue.address, venue.hall].join(' '));
-    return terms.every(term => location.includes(term))
-      && (height === null || venue.height >= height)
-      && (!vehicle || vehicleTypes.indexOf(venue.vehicle) >= vehicleTypes.indexOf(vehicle));
+    const areas = venueAreas(venue);
+    const location = normalize([venue.name, venue.area, venue.address, venue.hall, ...areas].join(' '));
+    return (!area || areas.includes(area)) && terms.every(term => location.includes(term))
+      && venueBays(venue).some(bay => fitsBay(bay, height, vehicle));
   });
 }
 
