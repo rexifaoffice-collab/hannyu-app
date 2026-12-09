@@ -13,7 +13,7 @@ export type Venue = {
   distance: number; indoor: string; steps: string; protection: string;
   elevator: { width: number; depth: number; height: number; load: number; count: number };
   documents: Document[]; sample: boolean;
-  areas?: string[]; bays?: Bay[]; vehicleNote?: string;
+  areas?: string[]; aliases?: string[]; bays?: Bay[]; vehicleNote?: string;
   elevatorSource?: 'official' | 'mixed' | 'sample'; elevatorWidthIsOpening?: boolean;
 };
 export interface VenueRepository {
@@ -27,6 +27,19 @@ export interface VenueRepository {
 function normalize(value: string) {
   return value.normalize('NFKC').toLowerCase();
 }
+
+export const areaGroups = [
+  ['銀座', ['銀座']],
+  ['表参道・原宿', ['表参道', '原宿']],
+  ['六本木', ['六本木']],
+  ['赤坂', ['赤坂']],
+  ['新宿', ['新宿']],
+  ['渋谷', ['渋谷']],
+  ['日本橋', ['日本橋']],
+  ['埼玉', ['埼玉']],
+  ['お台場・幕張・横浜', ['お台場', '有明', '幕張', '横浜', 'みなとみらい']],
+  ['関西（京都）', ['京都']],
+] as const;
 
 export function venueAreas(venue: Venue) {
   return [venue.area.split('・').at(-1) ?? venue.area, ...(venue.areas ?? [])];
@@ -50,8 +63,10 @@ export function filterVenues(venues: Venue[], query: string, height: number | nu
   const terms = normalize(query).trim().split(/\s+/u).filter(Boolean);
   return venues.filter(venue => {
     const areas = venueAreas(venue);
-    const location = normalize([venue.name, venue.area, venue.address, venue.hall, ...areas].join(' '));
-    return (!area || areas.includes(area)) && terms.every(term => location.includes(term))
+    const group = areaGroups.find(([label]) => label === area);
+    const location = normalize([venue.name, venue.area, venue.address, venue.hall, ...areas, ...(venue.aliases ?? [])].join(' '));
+    return (!area || (group ? group[1].some(member => areas.includes(member)) : areas.includes(area)))
+      && terms.every(term => location.includes(term))
       && venueBays(venue).some(bay => fitsBay(bay, height, vehicle));
   });
 }

@@ -48,15 +48,23 @@ export function subscribeToVenueChanges(refresh: () => void) {
   return () => channel.close();
 }
 
+function isRetiredSample(venue: Venue) {
+  return venue.sample && (venue.id === 'akasaka-biz-tower'
+    || venue.name.normalize('NFKC').toLowerCase().replace(/\s+/gu, '').includes('赤坂bizタワー'));
+}
+
 export const venueRepository: VenueRepository = {
   async list() {
     const edits = await access<Venue[]>('venues', 'readonly', table => table.getAll());
     const venues = new Map(mockVenues.map(venue => [venue.id, venue]));
-    for (const venue of edits) venues.set(venue.id, venue);
+    for (const venue of edits) {
+      if (!isRetiredSample(venue)) venues.set(venue.id, venue);
+    }
     return [...venues.values()];
   },
   async find(id) {
     const saved = await access<Venue | undefined>('venues', 'readonly', table => table.get(id));
+    if (saved && isRetiredSample(saved)) return undefined;
     return saved ?? mockVenues.find(venue => venue.id === id);
   },
   async save(venue) {

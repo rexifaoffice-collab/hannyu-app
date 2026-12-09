@@ -1,4 +1,5 @@
 import { additionalTips, additionalVenues } from './additional-venues';
+import { updatedTips, updatedVenues } from './updated-venues';
 import type { Tip, Venue } from '@/lib/venues';
 
 const documents = [
@@ -59,10 +60,12 @@ export const mockVenues: Venue[] = [
     elevator: { width: 1.8, depth: 2.4, height: 2.2, load: 1500, count: 1 }, documents, sample: true,
   },
   ...additionalVenues,
+  ...updatedVenues,
 ];
 
 export const mockTips: Record<string, Tip[]> = {
   ...additionalTips,
+  ...updatedTips,
   'tokyo-big-sight': [{ id: 's1', author: '展示施工スタッフ（サンプル）', text: '朝一番はゲート前が混みやすいです。車両証をすぐ出せるようにしておくと受付がスムーズでした。', date: '2026-11-18' }],
   'makuhari-messe': [{ id: 's2', author: '搬入ドライバー（サンプル）', text: 'ホールを間違えると外周を回り直します。搬入前にホール番号を同乗者と確認しました。', date: '2026-11-20' }],
   'pacifico-yokohama': [{ id: 's3', author: '運営スタッフ（サンプル）', text: '台車は持参しました。雨天は外周からバースに入るまでの床が滑りやすいので注意。', date: '2026-11-24' }],

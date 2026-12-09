@@ -6,7 +6,7 @@ type Sample = Omit<Venue, 'cover' | 'photos' | 'sample' | 'elevator' | 'document
   docs: [label: string, url: string][];
   tip: string;
 };
-function sample({ lift: [width, depth, height, load, count], docs, tip, ...venue }: Sample): [Venue, Tip] {
+export function sample({ lift: [width, depth, height, load, count], docs, tip, ...venue }: Sample): [Venue, Tip] {
   return [
     { ...venue, elevatorSource: venue.elevatorSource ?? 'sample', elevator: { width, depth, height, load, count }, documents: [...docs.map(([label, url]) => ({ label, url })), form], cover: '', photos: [], sample: true },
     { id: 'sample-' + venue.id, author: '配車チェック例（サンプル）', text: tip, date: '2026-12-09' },

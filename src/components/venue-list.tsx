@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, Building2, CircleAlert, MapPin, Ruler, Search, SlidersHorizontal, Truck, X } from 'lucide-react';
 import { mockVenues } from '@/data/mock-venues';
 import { subscribeToVenueChanges, venueRepository } from '@/lib/repository';
-import { filterVenues, vehicleTypes, venueAreas, type VehicleType } from '@/lib/venues';
+import { areaGroups, filterVenues, vehicleTypes, venueAreas, type VehicleType } from '@/lib/venues';
 
 export function VenueList() {
   const [venues, setVenues] = useState(mockVenues);
@@ -24,7 +24,9 @@ export function VenueList() {
   }, []);
   const numericHeight = Number(height);
   const invalidHeight = height !== '' && (!Number.isFinite(numericHeight) || numericHeight <= 0);
-  const areas = [...new Set(venues.flatMap(venueAreas))].sort((first, second) => first.localeCompare(second, 'ja'));
+  const groupedAreas = new Set<string>(areaGroups.flatMap(([, members]) => [...members]));
+  const localAreas = [...new Set(venues.flatMap(venueAreas))].filter(option => !groupedAreas.has(option)).sort((first, second) => first.localeCompare(second, 'ja'));
+  const areas = [...areaGroups.map(([label]) => label), ...localAreas];
   const results = filterVenues(venues, query, height && !invalidHeight ? numericHeight : null, vehicle, area);
   function reset() { setQuery(''); setHeight(''); setVehicle(''); setArea(''); }
 
@@ -37,7 +39,13 @@ export function VenueList() {
         <div className="height-control"><label htmlFor="vehicle-height"><Ruler size={16}/> 車高</label><div className="unit-input"><input id="vehicle-height" type="number" inputMode="decimal" step="any" min="0.01" placeholder="例 3.2" value={height} aria-invalid={invalidHeight} aria-describedby={invalidHeight ? 'height-error' : undefined} onChange={event => setHeight(event.target.value)}/><span>m</span></div></div>
         <fieldset className="vehicle-filters"><legend className="sr-only">車種</legend><span aria-hidden="true" className="filter-label"><Truck size={17}/> 車種</span><div className="chips">{vehicleTypes.map(type => <button type="button" className="chip" aria-pressed={vehicle === type} onClick={() => setVehicle(vehicle === type ? '' : type)} key={type}>{type}</button>)}</div></fieldset>
       </div>
-      <label className="area-filter field">エリア<select value={area} onChange={event => setArea(event.target.value)}><option value="">すべてのエリア</option>{areas.map(option => <option key={option}>{option}</option>)}</select></label>
+      <fieldset className="area-filter">
+        <legend><MapPin size={17}/> エリア</legend>
+        <div className="area-chips">
+          <button type="button" className="chip" aria-pressed={!area} onClick={() => setArea('')}>すべて</button>
+          {areas.map(option => <button type="button" className="chip" aria-pressed={area === option} key={option} onClick={() => setArea(area === option ? '' : option)}>{option}</button>)}
+        </div>
+      </fieldset>
       {invalidHeight && <p id="height-error" className="form-error" role="alert">車高は0より大きい数値を入力してください。</p>}
     </div>
     {error && <p className="notice" role="alert">保存済みの会場を読み込めませんでした。サンプル会場を表示しています。</p>}
